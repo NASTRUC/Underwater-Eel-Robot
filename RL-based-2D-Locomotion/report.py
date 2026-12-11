@@ -1,4 +1,4 @@
-"""Evaluate a trained policy across episodes and export locomotion metrics.
+"""Evaluate a trained policy across episodes and export locomotion metrics. Only use for quantitive evaluation
 
 Parameters: model_path selects the PPO model; num_episodes sets the evaluation count; render is accepted but currently unused."""
 
