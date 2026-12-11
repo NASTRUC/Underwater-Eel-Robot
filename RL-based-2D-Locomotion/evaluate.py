@@ -15,7 +15,7 @@ from pynput import keyboard
 from envs.eel_env import EelEnv
 
 # Select the trained policy to evaluate.
-TEST_PHASE = 1
+TEST_PHASE = 2
 
 current_pressed_key = None
 reset_triggered = False
