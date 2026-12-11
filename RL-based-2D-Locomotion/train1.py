@@ -1,4 +1,4 @@
-"""Train the phase 1 PPO policy for eight-segment eel steering.
+"""Train the phase 1 PPO policy for eight-segment eel steering. Turning only
 
 Parameters: num_envs controls parallel environments; total_timesteps controls training duration; learning_rate, batch_size, and n_steps configure PPO."""
 
