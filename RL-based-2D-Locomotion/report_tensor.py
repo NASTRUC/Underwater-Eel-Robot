@@ -1,4 +1,4 @@
-"""Summarize training metrics from a TensorBoard event file.
+"""Summarize training metrics from a TensorBoard event file. also use only for reporting
 
 Parameters: tb_log_dir selects the directory searched for event files; the final 10% of returns and last 50 loss values determine summary metrics."""
 
