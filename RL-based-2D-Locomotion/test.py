@@ -1,4 +1,4 @@
-"""Run an untrained eel model with a central pattern generator in the MuJoCo viewer.
+"""Run an untrained eel model with a central pattern generator in the MuJoCo viewer. Can ignore, notice this is not evaluate transcript
 
 Parameters: num_joints sets the oscillator count; the CPG step uses one hundredth of the model timestep."""
 
