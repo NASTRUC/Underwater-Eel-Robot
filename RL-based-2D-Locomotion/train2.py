@@ -1,4 +1,4 @@
-"""Continue PPO training for smooth speed and heading tracking.
+"""Continue PPO training for smooth speed and heading tracking. turning + speeding
 
 Parameters: num_envs controls parallel environments; model_path and vecnorm_path select phase 1 artifacts; total_timesteps and learning_rate control training."""
 
