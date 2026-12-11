@@ -53,3 +53,6 @@ The eel robot actually swims under this physical structure:
 The cute look is just a zero weight skin to attract you (unfortunately, the most effective model for practical use is always not cute).
 
 ### Please refer to [README.md](RL-based-2D-Locomotion/README.md) within the code file to learn how to use our algorithm.
+
+
+related paper [https://doi.org/10.5281/zenodo.25090718](https://doi.org/10.5281/zenodo.25090718)
