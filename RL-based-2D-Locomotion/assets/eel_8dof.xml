@@ -1,0 +1,165 @@
+<!-- Define the eight-segment eel model, its physical parameters, visual geometry, actuators, and sensors. -->
+<!-- Parameters: timestep controls integration; geometry, joints, and actuator settings define the body and motion. -->
+<mujoco model="eel_8_segments">
+    <compiler angle="degree" coordinate="local" inertiafromgeom="true"/>
+    <!-- Simulation and fluid parameters. -->
+    <option integrator="RK4" timestep="0.0125" gravity="0 0 0" density="1000" viscosity="1">
+        <flag energy="enable" clampctrl="enable"/>
+    </option>
+
+    <size nconmax="1000"/>
+
+    <!-- Physical defaults and collision-free visual geometry. -->
+    <default>
+        <geom conaffinity="0" condim="3" friction="1 0.05 0.00001" margin="0.01" density="600" />
+        <joint armature='0.01' damping="1.0" frictionloss="0.01" />
+
+        <default class="car">
+            <geom material="geom_yellow" />
+            <joint pos="0 0 0" axis="0 0 1" type="hinge" limited="true" range="-90 90"/>
+        </default>
+        <default class="visual_only">
+            <geom contype="0" conaffinity="0" mass="0" group="2"/>
+        </default>
+
+        <position ctrllimited="true" ctrlrange="-1.5 1.5" forcelimited="true" forcerange="-15.0 15.0" kp="40" gear="1"/>
+    </default>
+
+    <!-- Environment textures and body materials. -->
+    <asset>
+        <texture type="skybox" builtin="gradient" rgb1="0.08 0.30 0.50" rgb2="0.01 0.08 0.20" width="512" height="512"/>
+        <texture name="tex_sea_floor" type="2d" builtin="checker" rgb1="0.08 0.18 0.28" rgb2="0.05 0.12 0.20" width="512" height="512"/>
+        <material name="mat_sea_floor" texture="tex_sea_floor" texrepeat="20 20" reflectance="0.1"/>
+        <material name="geom_yellow"  rgba="0.95 0.78 0.35 1.0" shininess="0.6" specular="0.3"/>
+        <material name="skin_yellow"  rgba="1.00 0.76 0.28 1.0" shininess="0.4" specular="0.2"/>
+        <material name="skin_belly"   rgba="0.98 0.95 0.88 1.0" shininess="0.3"/>
+        <material name="mat_eye_black" rgba="0.05 0.05 0.05 1.0" shininess="0.9" specular="0.9"/>
+        <material name="mat_eye_white" rgba="1.00 1.00 1.00 1.0" shininess="0.9"/>
+        <material name="mat_blush"    rgba="0.98 0.50 0.55 0.75" shininess="0.1"/>
+        <material name="mat_soft_fin" rgba="1.00 0.85 0.40 0.85" shininess="0.5"/>
+    </asset>
+
+    <visual>
+        <map znear="0.0625" />
+        <quality shadowsize="4096"/>
+        <headlight ambient="0.4 0.45 0.55" diffuse="0.8 0.8 0.85" specular="0.3 0.3 0.4"/>
+    </visual>
+
+    <!-- Environment and articulated eel body. -->
+    <worldbody>
+        <light cutoff="100" diffuse="0.9 0.95 1.0" dir="0 0 -1.3" directional="true" exponent="1" pos="0 0 1.3" specular=".1 .1 .1" castshadow="true"/>
+        <geom name="ocean_floor" class="visual_only" type="plane" size="20 20 0.1" pos="0 0 -2.0" material="mat_sea_floor"/>
+        <body name="car1" pos="0 0 0.0">
+            <freejoint name="root"/>
+            <geom name="head" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+            <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+            <geom class="visual_only" type="ellipsoid" size="0.15 0.075 0.095" pos="-0.16 0 0" material="skin_yellow"/>
+            <geom class="visual_only" type="ellipsoid" size="0.14 0.068 0.05" pos="-0.16 0 -0.045" material="skin_belly"/>
+            <geom class="visual_only" type="sphere" size="0.055" pos="-0.05 0 -0.01" material="skin_yellow"/>
+            <geom class="visual_only" type="sphere" size="0.015" pos="-0.07 0.058 0.025" material="mat_eye_black"/>
+            <geom class="visual_only" type="sphere" size="0.005" pos="-0.062 0.062 0.030" material="mat_eye_white"/>
+            <geom class="visual_only" type="sphere" size="0.015" pos="-0.07 -0.058 0.025" material="mat_eye_black"/>
+            <geom class="visual_only" type="sphere" size="0.005" pos="-0.062 -0.062 0.030" material="mat_eye_white"/>
+            <geom class="visual_only" type="cylinder" size="0.018 0.001" pos="-0.09 0.065 -0.01" quat="0.707 0 0.707 0" material="mat_blush"/>
+            <geom class="visual_only" type="cylinder" size="0.018 0.001" pos="-0.09 -0.065 -0.01" quat="0.707 0 -0.707 0" material="mat_blush"/>
+            <geom class="visual_only" type="sphere" size="0.062" pos="-0.30 0 0" material="skin_yellow"/>
+            <geom class="visual_only" type="box" size="0.12 0.003 0.025" pos="-0.175 0 0.10" material="mat_soft_fin"/>
+
+            <site name='site_head' pos='-0.175 0 0.0' type='box' size='.01 .01 .01'/>
+            <camera name="head_cam" mode="fixed" pos="0 0 0.025" fovy="90" euler="90 -90 0"/>
+            <camera name="track_eel" mode="trackcom" pos="0 -4 6" euler="30 0 0"/>
+            <body name="car2" pos="-0.30 0 0" childclass="car">
+                <joint name="joint01"/>
+                <geom name="car2_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                <geom fromto="-0.30 0 0 -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+                <geom class="visual_only" type="ellipsoid" size="0.145 0.072 0.092" pos="-0.15 0 0" material="skin_yellow"/>
+                <geom class="visual_only" type="ellipsoid" size="0.135 0.065 0.048" pos="-0.15 0 -0.043" material="skin_belly"/>
+                <geom class="visual_only" type="sphere" size="0.059" pos="-0.30 0 0" material="skin_yellow"/>
+                <geom class="visual_only" type="box" size="0.13 0.003 0.025" pos="-0.15 0 0.098" material="mat_soft_fin"/>
+                <body name="car3" pos="-0.30 0 0" childclass="car">
+                    <joint name="joint02"/>
+                    <geom name="car3_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                    <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+
+                    <geom class="visual_only" type="ellipsoid" size="0.145 0.069 0.088" pos="-0.15 0 0" material="skin_yellow"/>
+                    <geom class="visual_only" type="ellipsoid" size="0.135 0.062 0.045" pos="-0.15 0 -0.041" material="skin_belly"/>
+                    <geom class="visual_only" type="sphere" size="0.055" pos="-0.30 0 0" material="skin_yellow"/>
+                    <geom class="visual_only" type="box" size="0.13 0.003 0.025" pos="-0.15 0 0.095" material="mat_soft_fin"/>
+                    <body name="car4" pos="-0.30 0 0" childclass="car">
+                        <joint name="joint03"/>
+                        <geom name="car4_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                        <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+
+                        <geom class="visual_only" type="ellipsoid" size="0.145 0.065 0.084" pos="-0.15 0 0" material="skin_yellow"/>
+                        <geom class="visual_only" type="ellipsoid" size="0.135 0.058 0.042" pos="-0.15 0 -0.039" material="skin_belly"/>
+                        <geom class="visual_only" type="sphere" size="0.051" pos="-0.30 0 0" material="skin_yellow"/>
+                        <geom class="visual_only" type="box" size="0.13 0.003 0.025" pos="-0.15 0 0.091" material="mat_soft_fin"/>
+                        <body name="car5" pos="-0.30 0 0" childclass="car">
+                            <joint name="joint04"/>
+                            <geom name="car5_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                            <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+
+                            <geom class="visual_only" type="ellipsoid" size="0.145 0.060 0.078" pos="-0.15 0 0" material="skin_yellow"/>
+                            <geom class="visual_only" type="ellipsoid" size="0.135 0.052 0.038" pos="-0.15 0 -0.036" material="skin_belly"/>
+                            <geom class="visual_only" type="sphere" size="0.045" pos="-0.30 0 0" material="skin_yellow"/>
+                            <geom class="visual_only" type="box" size="0.13 0.003 0.025" pos="-0.15 0 0.085" material="mat_soft_fin"/>
+                            <body name="car6" pos="-0.30 0 0" childclass="car">
+                                <joint name="joint05"/>
+                                <geom name="car6_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                                <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+
+                                <geom class="visual_only" type="ellipsoid" size="0.145 0.055 0.072" pos="-0.15 0 0" material="skin_yellow"/>
+                                <geom class="visual_only" type="ellipsoid" size="0.135 0.046 0.034" pos="-0.15 0 -0.033" material="skin_belly"/>
+                                <geom class="visual_only" type="sphere" size="0.038" pos="-0.30 0 0" material="skin_yellow"/>
+                                <geom class="visual_only" type="box" size="0.13 0.003 0.025" pos="-0.15 0 0.078" material="mat_soft_fin"/>
+                                <body name="car7" pos="-0.30 0 0" childclass="car">
+                                    <joint name="joint06"/>
+                                    <geom name="car7_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                                    <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+
+                                    <geom class="visual_only" type="ellipsoid" size="0.145 0.048 0.065" pos="-0.15 0 0" material="skin_yellow"/>
+                                    <geom class="visual_only" type="ellipsoid" size="0.135 0.038 0.030" pos="-0.15 0 -0.030" material="skin_belly"/>
+                                    <geom class="visual_only" type="sphere" size="0.030" pos="-0.30 0 0" material="skin_yellow"/>
+                                    <geom class="visual_only" type="box" size="0.13 0.003 0.025" pos="-0.15 0 0.070" material="mat_soft_fin"/>
+                                    <body name="car8" pos="-0.30 0 0" childclass="car">
+                                        <joint name="joint07"/>
+                                        <geom name="car8_geom" pos="-0.175 0 0" size="0.125 0.01 0.08" type="box" material="geom_yellow"/>
+                                        <geom fromto="-0.30 0 0  -0.05 0 0" size="0.02" type="capsule" material="skin_belly"/>
+
+                                        <geom class="visual_only" type="ellipsoid" size="0.140 0.040 0.058" pos="-0.15 0 0" material="skin_yellow"/>
+                                        <geom class="visual_only" type="sphere" size="0.025" pos="-0.28 0 0" material="skin_yellow"/>
+                                        <geom class="visual_only" type="box" size="0.12 0.003 0.030" pos="-0.18 0 0.0" material="mat_soft_fin"/>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+    <!-- Joint position actuators. -->
+    <actuator>
+        <position name="actuator_joint01" joint="joint01"/>
+        <position name="actuator_joint02" joint="joint02"/>
+        <position name="actuator_joint03" joint="joint03"/>
+        <position name="actuator_joint04" joint="joint04"/>
+        <position name="actuator_joint05" joint="joint05"/>
+        <position name="actuator_joint06" joint="joint06"/>
+        <position name="actuator_joint07" joint="joint07"/>
+    </actuator>
+
+    <!-- Actuator force and head motion sensors. -->
+    <sensor>
+        <actuatorfrc name="sensor_actuatorfrc_joint01" actuator="actuator_joint01" />
+        <actuatorfrc name="sensor_actuatorfrc_joint02" actuator="actuator_joint02" />
+        <actuatorfrc name="sensor_actuatorfrc_joint03" actuator="actuator_joint03" />
+        <actuatorfrc name="sensor_actuatorfrc_joint04" actuator="actuator_joint04" />
+        <actuatorfrc name="sensor_actuatorfrc_joint05" actuator="actuator_joint05" />
+        <actuatorfrc name="sensor_actuatorfrc_joint06" actuator="actuator_joint06" />
+        <actuatorfrc name="sensor_actuatorfrc_joint07" actuator="actuator_joint07" />
+        <velocimeter name="sensor_velocimeter" site="site_head"/>
+        <accelerometer name="sensor_accelerometer" site="site_head"/>
+    </sensor>
+</mujoco>
